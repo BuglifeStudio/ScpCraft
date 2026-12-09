@@ -2,7 +2,8 @@ use crate::config::winscp_ini::FtpsMode;
 use crate::fs_trait::RemoteFileSystem;
 use crate::local_fs::{DirectoryListing, FileEntry};
 use crate::protocols::{
-    make_protocol_entry, parse_month_abbr, parse_protocol_timestamp_ms, ymdhms_to_epoch_ms,
+    format_network_connect_error, make_protocol_entry, parse_month_abbr,
+    parse_protocol_timestamp_ms, ymdhms_to_epoch_ms,
 };
 use crate::sftp::ops::{
     self, build_remote_breadcrumbs, compute_bytes_checksums, join_remote_path,
@@ -355,7 +356,7 @@ async fn establish_ftp_control(
     )
     .await
     .map_err(|_| format!("Timed out connecting to FTP server {}", addr))?
-    .map_err(|e| format!("Failed connecting to FTP server {}: {}", addr, e))?;
+    .map_err(|e| format_network_connect_error(&format!("Failed connecting to FTP server {}", addr), &e))?;
 
     let (read_half, write_half) = stream.into_split();
     let mut conn = FtpControlConn {
@@ -469,7 +470,9 @@ impl FtpRemoteFs {
         )
         .await
         .map_err(|_| format!("Timed out opening FTP data socket {}", addr))?
-        .map_err(|e| format!("Failed opening FTP data socket {}: {}", addr, e))
+        .map_err(|e| {
+            format_network_connect_error(&format!("Failed opening FTP data socket {}", addr), &e)
+        })
     }
 
     async fn list_raw_dir(

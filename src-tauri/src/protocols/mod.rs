@@ -145,3 +145,46 @@ pub fn make_protocol_entry(
         symlink_target,
     }
 }
+
+/// Format a network connection error and append a macOS Local Network Privacy hint
+/// when `EHOSTUNREACH` (`os error 65`) is returned by macOS NECP.
+pub fn format_network_connect_error(prefix: &str, err: &std::io::Error) -> String {
+    let base = format!("{}: {}", prefix, err);
+    append_macos_local_network_hint(base, err.raw_os_error())
+}
+
+pub fn append_macos_local_network_hint(message: String, raw_os_error: Option<i32>) -> String {
+    #[cfg(target_os = "macos")]
+    {
+        if raw_os_error == Some(65)
+            || message.contains("os error 65")
+            || message.contains("No route to host")
+        {
+            return format!(
+                "{} (macOS: check System Settings → Privacy & Security → Local Network, toggle ScpCraft off/on, and restart ScpCraft)",
+                message
+            );
+        }
+    }
+    #[cfg(not(target_os = "macos"))]
+    let _ = raw_os_error;
+    message
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_macos_local_network_hint() {
+        let msg = append_macos_local_network_hint(
+            "Failed connecting to FTP server 192.168.88.10:3330: No route to host (os error 65)"
+                .to_string(),
+            Some(65),
+        );
+        #[cfg(target_os = "macos")]
+        assert!(msg.contains("Local Network"));
+        #[cfg(not(target_os = "macos"))]
+        assert!(!msg.contains("Local Network"));
+    }
+}

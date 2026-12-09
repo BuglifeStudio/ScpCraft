@@ -326,7 +326,10 @@ async fn connect_direct_handle(
                     return Ok(Err(prompt));
                 }
             }
-            Err(format!("SSH connection to {}:{} failed: {}", host, port, err))
+            Err(crate::protocols::append_macos_local_network_hint(
+                format!("SSH connection to {}:{} failed: {}", host, port, err),
+                None,
+            ))
         }
         Err(_) => Err(format!(
             "Connection to {}:{} timed out after {}s",

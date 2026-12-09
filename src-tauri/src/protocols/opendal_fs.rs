@@ -482,7 +482,12 @@ async fn send_raw_http_request(
     )
     .await
     .map_err(|_| format!("HTTP connection timed out for {}", addr))?
-    .map_err(|e| format!("Failed connecting to {}: {}", addr, e))?;
+    .map_err(|e| {
+        crate::protocols::format_network_connect_error(
+            &format!("Failed connecting to {}", addr),
+            &e,
+        )
+    })?;
 
     if use_tls {
         let connector = tls_connector()?;
