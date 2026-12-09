@@ -2,6 +2,18 @@
 
 All notable changes to **ScpCraft** will be documented in this file.
 
+## [0.2.0] - 2026-12-09
+
+### Added
+- **macOS Local Network Privacy Declaration & Troubleshooting Hints**:
+  - Added `NSLocalNetworkUsageDescription` to `src-tauri/Info.plist` so macOS properly describes and prompts for Local Network access when connecting to LAN servers.
+  - Added `format_network_connect_error` and `append_macos_local_network_hint` in `src-tauri/src/protocols/mod.rs` and wired them into FTP (`ftp.rs`), WebDAV/S3 (`opendal_fs.rs`), and SFTP/SSH (`sftp/session.rs`) connection error paths so `os error 65` (`No route to host`) surfaces actionable macOS Local Network permission instructions.
+- **macOS Code Signing & Notarization Support in Release CI**:
+  - Updated `.github/workflows/release.yml` to pass Apple Developer signing and notarization environment variables (`APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID`) to `tauri-apps/tauri-action@v0`, falling back to full bundle ad-hoc signing (`-`) when secrets are unset.
+
+### Changed
+- **License**: Updated project license to Apache-2.0 with Commons Clause v1.0 (`LICENSE`).
+
 ## [0.1.10] - 2026-11-18
 
 ### Changed
